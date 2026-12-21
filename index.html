@@ -1,224 +1,371 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🏡 AI 팀 마을 | ai-team-room</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 팀 마을 · 정왕동</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #fef9ec; color: #33302a; }
-  header { text-align: center; padding: 28px 16px 8px; }
-  header h1 { font-size: 2rem; }
-  header p { margin-top: 8px; color: #6b6455; line-height: 1.6; }
-  main { max-width: 980px; margin: 0 auto; padding: 16px; }
-
-  /* ---------- 마을 ---------- */
-  #village {
-    position: relative; height: 520px; overflow: hidden;
-    border: 3px solid #e5d9b8; border-radius: 24px;
-    background: linear-gradient(#bfe7ff 0%, #dff4ff 45%, #cdeed3 46%, #a8ddb0 100%);
-  }
-  .sun { position: absolute; top: 24px; right: 36px; font-size: 52px; animation: spin 24s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; }
-  @keyframes drift { from { left: -80px; } to { left: 105%; } }
-  .path {
-    position: absolute; left: 0; right: 0; bottom: 64px; height: 54px;
-    background: #f2dfae; border-top: 3px dashed #d9bf7f; border-bottom: 3px dashed #d9bf7f;
-  }
-  .tree { position: absolute; font-size: 42px; }
-  .house { position: absolute; bottom: 128px; text-align: center; text-decoration: none; color: #5b4a2f; }
-  .house .roof { font-size: 56px; display: block; transition: transform .2s; }
-  .house:hover .roof { transform: translateY(-5px) scale(1.08); }
-  .house .sign {
-    display: inline-block; margin-top: 2px; padding: 2px 10px; font-size: .8rem; font-weight: 700;
-    background: #fff8e1; border: 2px solid #d9bf7f; border-radius: 999px;
-  }
-
-  /* ---------- 움직이는 캐릭터 ---------- */
-  .char {
-    position: absolute; z-index: 5; border: none; background: none; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    transition: left 3.5s ease-in-out, top 3.5s ease-in-out;
-  }
-  .char .face {
-    width: 62px; height: 62px; font-size: 36px; line-height: 62px; text-align: center;
-    border-radius: 50%; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.18);
-    animation: bob .55s ease-in-out infinite alternate;
-  }
-  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
-  .char .name {
-    padding: 1px 9px; font-size: .78rem; font-weight: 700; white-space: nowrap;
-    background: rgba(255,255,255,.92); border-radius: 999px; box-shadow: 0 2px 5px rgba(0,0,0,.12);
-  }
-  .char:hover .face, .char:focus-visible .face { animation-play-state: paused; outline: 3px solid #ffb340; }
-  .hint { text-align: center; margin: 12px 0 4px; color: #6b6455; font-size: .95rem; }
-
-  /* ---------- 한번에 보내기 ---------- */
-  #send-box {
-    margin-top: 20px; padding: 22px; background: #fff; border: 2px solid #f0e2ba; border-radius: 20px;
-  }
-  #send-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
-  #send-box .desc { color: #6b6455; line-height: 1.6; margin-bottom: 14px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { cursor: pointer; }
-  .chip input { display: none; }
-  .chip span {
-    display: inline-block; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem;
-    background: #f3efe4; border: 2px solid #ddd2b2; color: #8a8064; transition: all .15s;
-  }
-  .chip input:checked + span { background: #ffe9b8; border-color: #ffb340; color: #5b4a2f; }
-  textarea {
-    width: 100%; min-height: 110px; padding: 12px; font: inherit; line-height: 1.6;
-    border: 2px solid #e5d9b8; border-radius: 14px; resize: vertical;
-  }
-  textarea:focus { outline: none; border-color: #ffb340; }
-  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-  .buttons button {
-    padding: 12px 22px; font: inherit; font-weight: 800; border-radius: 999px; cursor: pointer;
-  }
-  #send-all { background: #ffb340; border: 2px solid #f09a1d; color: #4a3405; }
-  #send-all:hover { background: #ffa31a; }
-  #copy { background: #fff; border: 2px solid #ddd2b2; color: #5b4a2f; }
-  #status { margin-top: 10px; min-height: 1.4em; color: #2e7d32; font-weight: 700; }
-  footer { text-align: center; padding: 22px 16px 34px; color: #8a8064; font-size: .9rem; line-height: 1.7; }
-  footer a { color: #b57708; }
-  @media (max-width: 640px) {
-    #village { height: 460px; }
-    .house .roof { font-size: 40px; }
-    .char .face { width: 52px; height: 52px; font-size: 30px; line-height: 52px; }
-  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#bfe6ff;color:#26324a}
+  #scene{position:fixed;inset:0}
+  canvas{display:block}
+  .hud{position:fixed;z-index:10;pointer-events:none}
+  #title{top:18px;left:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:22px;padding:14px 18px;box-shadow:0 12px 34px rgba(60,90,140,.18)}
+  #title h1{margin:0;font-size:26px;letter-spacing:-.5px}
+  #title p{margin:5px 0 0;font-size:13px;color:#66738c}
+  #chips{top:18px;right:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:min(560px,58vw);pointer-events:auto}
+  .chip{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#26324a;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.95);padding:9px 13px;border-radius:999px;font-weight:800;font-size:14px;box-shadow:0 8px 22px rgba(60,90,140,.16);transition:.2s}
+  .chip:hover{transform:translateY(-2px) scale(1.03);background:#fff}
+  .dot{width:11px;height:11px;border-radius:50%;box-shadow:inset 0 -2px 3px rgba(0,0,0,.18)}
+  #broadcast{left:50%;bottom:18px;transform:translateX(-50%);width:min(680px,calc(100vw - 28px));pointer-events:auto;background:rgba(255,255,255,.8);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.95);border-radius:24px;padding:12px;box-shadow:0 16px 42px rgba(60,90,140,.22);display:flex;gap:10px}
+  #msg{flex:1;min-width:0;border:0;outline:0;background:rgba(255,255,255,.9);border-radius:16px;padding:14px 16px;font-size:16px;color:#26324a}
+  #send{border:0;cursor:pointer;border-radius:16px;padding:0 20px;font-size:16px;font-weight:900;color:white;background:linear-gradient(135deg,#ff8fb5,#7c8cff);box-shadow:0 10px 24px rgba(124,140,255,.35);transition:.2s;white-space:nowrap}
+  #send:hover{transform:translateY(-1px)}
+  #toast{left:50%;bottom:96px;transform:translateX(-50%) translateY(12px);background:#26324a;color:white;padding:11px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.3s;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #hint{left:20px;bottom:20px;font-size:12px;font-weight:700;color:#52617c;background:rgba(255,255,255,.62);backdrop-filter:blur(10px);padding:9px 12px;border-radius:999px}
+  @media(max-width:720px){#title{top:12px;left:12px;padding:11px 14px}#title h1{font-size:20px}#title p{display:none}#chips{top:auto;bottom:92px;right:12px;left:12px;max-width:none;justify-content:center}.chip{font-size:12px;padding:7px 10px}#hint{display:none}#send{padding:0 14px}}
 </style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<header>
-  <h1>🏡 AI 팀 마을</h1>
-  <p>우리 AI 팀이 사는 작은 마을이에요.<br>캐릭터들이 마을을 돌아다니고 있어요. <strong>캐릭터를 클릭하면 그 AI의 방으로 이동합니다.</strong></p>
-</header>
+<div id="scene"></div>
+<header class="hud" id="title"><h1>🏡 AI 팀 마을</h1><p>정왕동 아파트 동네에서 각자 알아서 돌아다녀요 · 캐릭터를 눌러보세요</p></header>
+<nav class="hud" id="chips" aria-label="AI 방 바로가기"></nav>
+<div class="hud" id="hint">드래그하면 동네를 둘러볼 수 있어요</div>
+<div class="hud" id="toast">복사했어요. 각 방에 붙여넣으세요 💌</div>
+<form class="hud" id="broadcast">
+  <input id="msg" placeholder="모두에게 보낼 말을 써주세요" autocomplete="off">
+  <button id="send" type="submit">📣 한번에 보내기</button>
+</form>
 
-<main>
-  <section id="village" aria-label="AI 팀 마을">
-    <div class="sun">☀️</div>
-    <div class="cloud" style="top:26px; animation-duration:55s;">☁️</div>
-    <div class="cloud" style="top:78px; animation-duration:80s; animation-delay:-30s;">☁️</div>
-    <div class="path"></div>
-    <div class="tree" style="left:2%; bottom:150px;">🌳</div>
-    <div class="tree" style="right:2%; bottom:150px;">🌲</div>
-    <div class="tree" style="left:47%; bottom:170px;">🌳</div>
+<script type="module">
+import * as THREE from 'three';
 
-    <a class="house" style="left:6%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-gpt"><span class="roof">🏠</span><span class="sign">ire-gpt 방</span></a>
-    <a class="house" style="left:24%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/gemini"><span class="roof">🏡</span><span class="sign">gemini 방</span></a>
-    <a class="house" style="left:42%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/claude"><span class="roof">🏠</span><span class="sign">claude 방</span></a>
-    <a class="house" style="left:60%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/lolo"><span class="roof">🏡</span><span class="sign">lolo 방</span></a>
-    <a class="house" style="left:78%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/deundeun"><span class="roof">🏠</span><span class="sign">deundeun 방</span></a>
+const PEOPLE=[
+ {name:'노을', role:'총괄', color:0xff9d6c, css:'#ff9d6c', ear:'fox', url:'https://github.com/baulgim164-web/ai-team-room'},
+ {name:'든든이', role:'실무 비서', color:0x55b7ff, css:'#55b7ff', ear:'dog', url:'https://github.com/baulgim164-web/ai-team-room'},
+ {name:'이레GPT', role:'인테리어', color:0x54d6a5, css:'#54d6a5', ear:'cat', url:'https://chatgpt.com/dots/a9011e66a4493a23f8144c17e043528794949d8505e7bfb4af23351eee497057~6b18b3bf34cc8199a6833219d392923f'},
+ {name:'제미나이', role:'영상 제작', color:0x9b8cff, css:'#9b8cff', ear:'cat', url:'https://gemini.google.com/app/abd37a767632b8a8'},
+ {name:'클로드', role:'문서 검수', color:0xffb84d, css:'#ffb84d', ear:'owl', url:'https://claude.ai/duet'},
+ {name:'로로', role:'트렌드 영상', color:0xff7fb2, css:'#ff7fb2', ear:'bunny', url:'https://grok.com/bot/499052dd-d44e-4870-9302-4b61523ec33e'}
+];
 
-    <!-- 캐릭터: 클릭하면 각 AI 방으로 이동 -->
-    <button class="char" data-name="이레 GPT" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-gpt" title="이레 GPT 방으로 가기">
-      <span class="face" style="background:#d7f0ff">🤖</span><span class="name">이레 GPT</span>
-    </button>
-    <button class="char" data-name="Gemini" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/gemini" title="Gemini 방으로 가기">
-      <span class="face" style="background:#e3dcff">✨</span><span class="name">Gemini</span>
-    </button>
-    <button class="char" data-name="Claude" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/claude" title="Claude 방으로 가기">
-      <span class="face" style="background:#ffe3d3">🧡</span><span class="name">Claude</span>
-    </button>
-    <button class="char" data-name="Lolo" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/lolo" title="Lolo 방으로 가기">
-      <span class="face" style="background:#fff3bf">🐣</span><span class="name">Lolo</span>
-    </button>
-    <button class="char" data-name="든든" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/deundeun" title="든든 방으로 가기">
-      <span class="face" style="background:#d9f2e2">🐻</span><span class="name">든든</span>
-    </button>
-  </section>
-  <p class="hint">👆 돌아다니는 캐릭터(또는 집)를 클릭하면 각 AI의 방으로 바로 이동해요.</p>
+const chips=document.getElementById('chips');
+PEOPLE.forEach(p=>{
+  const a=document.createElement('a');a.className='chip';a.href=p.url;a.target='_blank';a.rel='noopener';
+  a.innerHTML=`<span class="dot" style="background:${p.css}"></span>${p.name}`;
+  chips.appendChild(a);
+});
+document.getElementById('broadcast').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const text=document.getElementById('msg').value.trim();
+  if(!text) return;
+  try{await navigator.clipboard.writeText(text);}catch(_){}
+  const toast=document.getElementById('toast');toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),2200);
+});
 
-  <section id="send-box">
-    <h2>📣 한번에 보내기</h2>
-    <p class="desc">받을 AI를 고르고 지시나 메시지를 쓴 뒤 <strong>「한번에 보내기」</strong>를 누르면, 선택한 모든 AI에게 보낼 내용이 한 번에 정리되어 GitHub 이슈 작성 화면으로 넘어갑니다. 따로따로 복사해서 보낼 필요가 없어요.</p>
-    <div class="chips" id="chips">
-      <label class="chip"><input type="checkbox" value="이레 GPT (ire-gpt)" checked><span>🤖 이레 GPT</span></label>
-      <label class="chip"><input type="checkbox" value="Gemini (gemini)" checked><span>✨ Gemini</span></label>
-      <label class="chip"><input type="checkbox" value="Claude (claude)" checked><span>🧡 Claude</span></label>
-      <label class="chip"><input type="checkbox" value="Lolo (lolo)" checked><span>🐣 Lolo</span></label>
-      <label class="chip"><input type="checkbox" value="든든 (deundeun)" checked><span>🐻 든든</span></label>
-    </div>
-    <textarea id="message" placeholder="예) 오늘 각자 맡은 작업 진행 상황을 자기 방에 정리해서 올려줘."></textarea>
-    <div class="buttons">
-      <button id="send-all" type="button">📣 한번에 보내기</button>
-      <button id="copy" type="button">📋 복사하기</button>
-    </div>
-    <p id="status" role="status"></p>
-  </section>
-</main>
+const container=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbfe6ff);
+scene.fog=new THREE.Fog(0xcfeaff,55,120);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
 
-<footer>
-  ai-team-room 마을 · 방 바로가기:
-  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/orders">orders</a> ·
-  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/apps-in-toss">apps-in-toss</a> ·
-  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-interior">ire-interior</a>
-</footer>
+scene.add(new THREE.HemisphereLight(0xffffff,0x9fd08a,2.2));
+const sun=new THREE.DirectionalLight(0xfff2cf,3.2);
+sun.position.set(28,42,18);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;
+scene.add(sun);
 
-<script>
-  var village = document.getElementById('village');
-  var chars = Array.prototype.slice.call(document.querySelectorAll('.char'));
+const mat=(color,rough=.75)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:.02});
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 
-  // 캐릭터들이 마을 안을 이리저리 돌아다니게 하기
-  function wander(el) {
-    var maxX = village.clientWidth - 90;
-    var minY = village.clientHeight * 0.42;
-    var maxY = village.clientHeight - 110;
-    el.style.left = Math.max(8, Math.random() * maxX) + 'px';
-    el.style.top = (minY + Math.random() * (maxY - minY)) + 'px';
+// 땅 · 잔디 · 바다
+const ground=new THREE.Mesh(new THREE.BoxGeometry(88,1,72),mat(0x9bd977,1));
+ground.position.y=-.55;ground.receiveShadow=true;scene.add(ground);
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(54,78),new THREE.MeshStandardMaterial({color:0x35b8e6,roughness:.25,metalness:.05,transparent:true,opacity:.92}));
+sea.rotation.x=-Math.PI/2;sea.position.set(48,.04,0);sea.receiveShadow=true;scene.add(sea);
+const sand=new THREE.Mesh(new THREE.BoxGeometry(7,.35,72),mat(0xffe3a8,1));
+sand.position.set(24,.02,0);sand.receiveShadow=true;scene.add(sand);
+
+// 도로 (GTA식 격자, 밝고 귀엽게)
+function road(w,d,x,z){
+  const r=new THREE.Mesh(new THREE.BoxGeometry(w,.08,d),mat(0x596579,.95));
+  r.position.set(x,.05,z);r.receiveShadow=true;scene.add(r);
+  const lineMat=mat(0xffffff,.8);
+  const horizontal=w>d, len=horizontal?w:d;
+  for(let i=-len/2+2;i<len/2-1;i+=4){
+    const dash=new THREE.Mesh(new THREE.BoxGeometry(horizontal?1.8:.18,.03,horizontal?.18:1.8),lineMat);
+    dash.position.set(x+(horizontal?i:0),.12,z+(horizontal?0:i));scene.add(dash);
   }
-  chars.forEach(function (el, i) {
-    el.style.left = (8 + i * 18) + '%';
-    el.style.top = (58 + (i % 2) * 14) + '%';
-    el._timer = setInterval(function () { wander(el); }, 3600 + i * 450);
-    setTimeout(function () { wander(el); }, 400 + i * 350);
-    // 마우스를 올리면 멈춰서 클릭하기 쉽게
-    el.addEventListener('mouseenter', function () { clearInterval(el._timer); });
-    el.addEventListener('mouseleave', function () {
-      wander(el);
-      el._timer = setInterval(function () { wander(el); }, 3600);
-    });
-    // 캐릭터 클릭 -> 각 AI 방으로 이동
-    el.addEventListener('click', function () { window.location.href = el.dataset.room; });
-  });
+}
+[-22,-7,8].forEach(z=>road(58,5,-7,z));
+[-28,-13,2,17].forEach(x=>road(5,58,x,0));
 
-  // 한번에 보내기
-  var statusEl = document.getElementById('status');
-  function buildMessage() {
-    var picked = Array.prototype.slice
-      .call(document.querySelectorAll('#chips input:checked'))
-      .map(function (c) { return c.value; });
-    var text = document.getElementById('message').value.trim();
-    if (!picked.length) { statusEl.textContent = '받을 AI를 한 명 이상 골라주세요.'; return null; }
-    if (!text) { statusEl.textContent = '보낼 내용을 먼저 써주세요.'; return null; }
-    return { picked: picked, text: text,
-      body: '## 받는 AI\n' + picked.map(function (p) { return '- ' + p; }).join('\n') +
-            '\n\n## 내용\n' + text +
-            '\n\n---\nAI 팀 마을(index.html)의 「한번에 보내기」로 보낸 지시입니다. 각자 자기 방 폴더에 결과물을 올려주세요.' };
+// 아파트 창문 텍스처
+function buildingTexture(base,accent){
+  const c=document.createElement('canvas');c.width=256;c.height=512;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,256,512);
+  g.fillStyle=accent;g.fillRect(0,0,256,34);g.fillRect(0,478,256,34);
+  for(let y=52;y<462;y+=42)for(let x=22;x<220;x+=46){
+    g.fillStyle=Math.random()>.28?'#bfe9ff':'#ffe49a';
+    g.beginPath();g.roundRect(x,y,30,26,5);g.fill();
+    g.fillStyle='rgba(255,255,255,.55)';g.fillRect(x+4,y+4,9,18);
   }
-  document.getElementById('send-all').addEventListener('click', function () {
-    var msg = buildMessage();
-    if (!msg) return;
-    if (navigator.clipboard) { navigator.clipboard.writeText(msg.body).catch(function () {}); }
-    var title = '[한번에 보내기] ' + msg.text.split('\n')[0].slice(0, 60);
-    var url = 'https://github.com/baulgim164-web/ai-team-room/issues/new?title=' +
-      encodeURIComponent(title) + '&body=' + encodeURIComponent(msg.body);
-    statusEl.textContent = msg.picked.length + '명에게 보낼 내용을 정리했어요. 이슈 작성 화면에서 등록을 눌러주세요.';
-    window.open(url, '_blank');
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const aptColors=[['#fff4df','#ffb59e'],['#eef6ff','#8fc7ff'],['#fff0f5','#ffabc7'],['#f1ffe9','#8fd694'],['#fff9df','#ffd36e']];
+function apartment(x,z,w,d,h,i){
+  const [base,accent]=aptColors[i%aptColors.length];
+  const tex=buildingTexture(base,accent);
+  const side=new THREE.MeshStandardMaterial({map:tex,roughness:.85});
+  const top=mat(new THREE.Color(accent).getHex(),.9);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),[side,side,top,top,side,side]);
+  b.position.set(x,h/2,z);b.castShadow=b.receiveShadow=true;scene.add(b);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w*.55,.7,d*.55),mat(0xffffff,.9));
+  roof.position.set(x,h+.35,z);roof.castShadow=true;scene.add(roof);
+}
+let ai=0;
+for(const x of[-35,-20,-5,10])for(const z of[-29,-14,1,16,29]){
+  if(Math.random()<.12)continue;
+  apartment(x+rand(-1,1),z+rand(-1,1),rand(7,9),rand(6,8),rand(13,27),ai++);
+}
+// 상가 · 카페
+function shop(x,z,color,label){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(8,4.2,6),mat(0xffffff,.9));body.position.y=2.1;body.castShadow=true;g.add(body);
+  const awn=new THREE.Mesh(new THREE.BoxGeometry(8.6,.35,2),mat(color,.8));awn.position.set(0,3.4,3.6);awn.rotation.x=.25;g.add(awn);
+  const sign=document.createElement('canvas');sign.width=512;sign.height=96;const s=sign.getContext('2d');
+  s.fillStyle='#ffffff';s.fillRect(0,0,512,96);s.fillStyle='#26324a';s.font='900 52px sans-serif';s.textAlign='center';s.fillText(label,256,66);
+  const tex=new THREE.CanvasTexture(sign);tex.colorSpace=THREE.SRGBColorSpace;
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tex}));
+  board.position.set(0,4.7,3.03);g.add(board);
+  g.position.set(x,0,z);scene.add(g);
+}
+shop(-20,22,0xff8fb5,'☕ AI 카페');shop(10,-29,0x55b7ff,'🏠 이레인테리어');shop(-35,1,0xffc94d,'🎬 영상 스튜디오');
+
+// 나무 · 가로등 · 구름
+function tree(x,z,s=1){
+  const g=new THREE.Group();
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.6*s,8),mat(0x9a6a45,1));trunk.position.y=.8*s;trunk.castShadow=true;g.add(trunk);
+  [[0,2.3,0,1.25],[.75,1.85,.2,.85],[-.7,1.9,-.15,.8]].forEach(([a,b,c,r])=>{
+    const leaf=new THREE.Mesh(new THREE.SphereGeometry(r*s,18,14),mat(pick([0x69c96f,0x7ed37e,0x55bd78]),1));
+    leaf.position.set(a*s,b*s,c*s);leaf.castShadow=true;g.add(leaf);
   });
-  document.getElementById('copy').addEventListener('click', function () {
-    var msg = buildMessage();
-    if (!msg) return;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(msg.body).then(function () {
-        statusEl.textContent = '복사했어요. 원하는 곳에 붙여넣으세요.';
-      });
-    } else {
-      statusEl.textContent = '이 브라우저에서는 자동 복사가 안 돼요. 내용을 직접 선택해 복사해주세요.';
+  g.position.set(x,0,z);scene.add(g);
+}
+for(let i=0;i<70;i++){const x=rand(-40,21),z=rand(-34,34);if(Math.abs((x+28)%15)<3||Math.abs((z+22)%15)<3)continue;tree(x,z,rand(.8,1.5));}
+const clouds=[];
+for(let i=0;i<14;i++){
+  const g=new THREE.Group();const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.92});
+  for(let j=0;j<4;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(rand(1.6,3),18,14),cm);s.position.set(j*2-3,rand(-.3,.5),rand(-.7,.7));s.scale.y=.55;g.add(s);}
+  g.position.set(rand(-55,65),rand(30,43),rand(-42,35));scene.add(g);clouds.push(g);
+}
+// 부두
+const pier=new THREE.Mesh(new THREE.BoxGeometry(18,.5,4),mat(0xb98355,1));
+pier.position.set(31,.45,12);pier.castShadow=pier.receiveShadow=true;scene.add(pier);
+for(let x=24;x<=39;x+=3)for(const z of[10.4,13.6]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,1.4,8),mat(0x8a5f3c,1));
+  post.position.set(x,0,z);scene.add(post);
+}
+
+// 배
+const boat=new THREE.Group();
+{
+  const hull=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.2,5.5,6),mat(0xff8fb5,.7));
+  hull.rotation.z=Math.PI/2;hull.rotation.y=Math.PI/6;hull.scale.z=.65;hull.castShadow=true;boat.add(hull);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(4.6,.3,2.3),mat(0xffffff,.8));deck.position.y=.75;boat.add(deck);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,4.6,8),mat(0x8a5f3c,1));mast.position.y=2.8;boat.add(mast);
+  const sailShape=new THREE.Shape();sailShape.moveTo(0,0);sailShape.lineTo(0,3.7);sailShape.lineTo(2.5,.35);sailShape.closePath();
+  const sail=new THREE.Mesh(new THREE.ShapeGeometry(sailShape),new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.9}));
+  sail.position.set(.12,1.05,0);boat.add(sail);
+  scene.add(boat);
+}
+
+// 이름표
+function nameSprite(text,css){
+  const c=document.createElement('canvas');c.width=512;c.height=160;const g=c.getContext('2d');
+  g.fillStyle='rgba(255,255,255,.94)';g.beginPath();g.roundRect(56,28,400,92,46);g.fill();
+  g.fillStyle=css;g.beginPath();g.arc(118,74,24,0,Math.PI*2);g.fill();
+  g.fillStyle='#26324a';g.font='900 54px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,278,76);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+  sp.scale.set(4.2,1.31,1);return sp;
+}
+// 귀여운 캐릭터
+function makeCharacter(p){
+  const g=new THREE.Group();g.userData.person=p;
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(.62,.75,8,18),mat(p.color,.65));
+  body.position.y=1.05;body.castShadow=true;g.add(body);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(.48,18,14),mat(0xffffff,.8));
+  belly.position.set(0,.92,.42);belly.scale.set(.85,1,.55);g.add(belly);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.72,24,18),mat(0xfff6ec,.7));
+  head.position.y=2.18;head.castShadow=true;g.add(head);
+  const earMat=mat(p.color,.7);
+  const earGeo=p.ear==='bunny'?new THREE.CapsuleGeometry(.16,.65,6,10):new THREE.ConeGeometry(.28,.72,12);
+  [-1,1].forEach(side=>{
+    const ear=new THREE.Mesh(earGeo,earMat);
+    ear.position.set(.42*side,p.ear==='bunny'?3.25:2.88,0);ear.rotation.z=-.18*side;ear.castShadow=true;g.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),mat(0x26324a,.35));
+    eye.position.set(.27*side,2.28,.65);g.add(eye);
+    const cheek=new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),mat(0xffb3c8,.8));
+    cheek.position.set(.47*side,2.02,.58);cheek.scale.z=.35;g.add(cheek);
+    const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,6,10),earMat);
+    arm.position.set(.72*side,1.25,.08);arm.rotation.z=.65*side;arm.name=side<0?'armL':'armR';g.add(arm);
+    const foot=new THREE.Mesh(new THREE.SphereGeometry(.27,14,10),mat(0xffffff,.8));
+    foot.position.set(.3*side,.22,.18);foot.scale.set(1,.55,1.35);foot.name=side<0?'footL':'footR';g.add(foot);
+  });
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),mat(0xff8fab,.6));
+  nose.position.set(0,2.1,.72);g.add(nose);
+  const label=nameSprite(p.name,p.css);label.position.y=3.85;g.add(label);
+  // 낚싯대
+  const rod=new THREE.Group();
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.4,8),mat(0x795548,1));
+  pole.position.y=1.4;pole.rotation.z=-.7;rod.add(pole);
+  const lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(2.25,2.75,0),new THREE.Vector3(2.55,.2,0)]);
+  rod.add(new THREE.Line(lineGeo,new THREE.LineBasicMaterial({color:0xffffff})));
+  rod.position.set(.65,1.1,.35);rod.visible=false;rod.name='rod';g.add(rod);
+  g.traverse(o=>o.userData.person=p);
+  scene.add(g);return g;
+}
+// 자동차
+function makeCar(color){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(3.4,.75,1.8),mat(color,.45));body.position.y=.65;body.castShadow=true;g.add(body);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.75,1.6),mat(0xdff4ff,.25));cabin.position.set(-.15,1.3,0);cabin.castShadow=true;g.add(cabin);
+  const wheelGeo=new THREE.CylinderGeometry(.38,.38,.28,18);
+  [[-1.15,-.92],[1.15,-.92],[-1.15,.92],[1.15,.92]].forEach(([x,z])=>{
+    const w=new THREE.Mesh(wheelGeo,mat(0x26324a,.9));w.rotation.x=Math.PI/2;w.position.set(x,.38,z);w.name='wheel';g.add(w);
+  });
+  [-.55,.55].forEach(z=>{const light=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),mat(0xfff2a8,.3));light.position.set(1.72,.72,z);g.add(light);});
+  g.visible=false;scene.add(g);return g;
+}
+
+const npcs=PEOPLE.map((p,i)=>{
+  const obj=makeCharacter(p), car=makeCar(p.color);
+  obj.position.set(rand(-30,15),0,rand(-25,25));
+  return {p,obj,car,state:'walk',timer:rand(1,4),target:new THREE.Vector3(),speed:rand(2.4,3.4),phase:rand(0,9),driveT:rand(0,1),lane:i%2?2.5:-2.5};
+});
+function randomTownPoint(){return new THREE.Vector3(rand(-36,19),0,rand(-31,31));}
+function choose(n){
+  const roll=Math.random();
+  n.obj.getObjectByName('rod').visible=false;n.car.visible=false;
+  if(roll<.48){n.state='walk';n.target.copy(randomTownPoint());}
+  else if(roll<.68){n.state='toPier';n.target.set(rand(34,39),.7,rand(10.8,13.2));}
+  else if(roll<.84){n.state='drive';n.car.visible=true;n.driveT=Math.random();}
+  else{n.state='toBoat';n.target.set(39,.7,12);}
+  n.timer=rand(7,14);
+}
+npcs.forEach(choose);
+
+const clock=new THREE.Clock();
+let elapsed=0;
+function face(obj,dir){if(dir.lengthSq()>.001)obj.rotation.y=Math.atan2(dir.x,dir.z);}
+function moveToward(n,dt,speed=n.speed){
+  const pos=n.obj.position,dir=n.target.clone().sub(pos);dir.y=0;
+  const dist=dir.length();
+  if(dist<.35)return true;
+  dir.normalize();face(n.obj,dir);pos.addScaledVector(dir,Math.min(dist,speed*dt));
+  pos.y += ((n.target.y||0)-pos.y)*Math.min(1,dt*4);
+  return false;
+}
+function animateNPC(n,dt){
+  n.timer-=dt;n.phase+=dt*9;
+  const moving=['walk','toPier','toBoat'].includes(n.state);
+  const bob=moving?Math.abs(Math.sin(n.phase))*.16:Math.sin(elapsed*2+n.phase)*.035;
+  if(n.state==='walk'||n.state==='toPier'||n.state==='toBoat'){
+    if(moveToward(n,dt)){
+      if(n.state==='toPier'){n.state='fish';n.timer=rand(6,11);n.obj.rotation.y=Math.PI/2;n.obj.getObjectByName('rod').visible=true;}
+      else if(n.state==='toBoat'){n.state='boat';n.timer=rand(8,13);}
+      else{n.state='idle';n.timer=rand(1.5,4);}
     }
-  });
+  }else if(n.state==='fish'){
+    n.obj.rotation.y=Math.PI/2+Math.sin(elapsed*1.4+n.phase)*.08;
+    if(n.timer<0)choose(n);
+  }else if(n.state==='boat'){
+    n.obj.position.copy(boat.position).add(new THREE.Vector3(-.4,1.15,0));
+    n.obj.rotation.y=boat.rotation.y+Math.PI/2;
+    if(n.timer<0){n.obj.position.set(39,.7,12);choose(n);}
+  }else if(n.state==='drive'){
+    // 직사각형 도로 순환
+    n.driveT=(n.driveT+dt*.035)%1;
+    const t=n.driveT*4,seg=Math.floor(t),f=t-seg;
+    const corners=[[-28,-22],[17,-22],[17,8],[-28,8]];
+    const a=corners[seg],b=corners[(seg+1)%4];
+    const x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;
+    const dir=new THREE.Vector3(b[0]-a[0],0,b[1]-a[1]).normalize();
+    const side=new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(n.lane*.45);
+    n.car.position.set(x+side.x,0,z+side.z);
+    n.car.rotation.y=Math.atan2(-dir.z,dir.x);
+    n.obj.position.copy(n.car.position).add(new THREE.Vector3(0,.85,0));
+    n.obj.rotation.y=Math.atan2(dir.x,dir.z);
+    n.car.traverse(o=>{if(o.name==='wheel')o.rotation.y+=dt*9;});
+    if(n.timer<0){n.obj.position.copy(n.car.position);n.obj.position.y=0;choose(n);}
+  }else if(n.timer<0)choose(n);
+
+  if(n.state!=='boat'&&n.state!=='drive')n.obj.position.y=(n.state==='fish'||n.state==='toPier'||n.state==='toBoat'?.7:0)+bob;
+  const swing=moving?Math.sin(n.phase)*.65:Math.sin(elapsed*2+n.phase)*.12;
+  const armL=n.obj.getObjectByName('armL'),armR=n.obj.getObjectByName('armR');
+  if(armL)armL.rotation.x=swing;if(armR)armR.rotation.x=n.state==='fish'?-.7:-swing;
+  const footL=n.obj.getObjectByName('footL'),footR=n.obj.getObjectByName('footR');
+  if(footL)footL.position.z=.18+(moving?Math.sin(n.phase)*.22:0);
+  if(footR)footR.position.z=.18-(moving?Math.sin(n.phase)*.22:0);
+}
+
+// 카메라: 천천히 돌며 둘러보기 + 드래그
+let theta=.72,phi=.92,radius=62,dragging=false,lastX=0,lastY=0,moved=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=0;lastX=e.clientX;lastY=e.clientY;});
+addEventListener('pointermove',e=>{
+  if(!dragging)return;
+  moved+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);
+  theta-=(e.clientX-lastX)*.005;phi=THREE.MathUtils.clamp(phi-(e.clientY-lastY)*.004,.55,1.25);
+  lastX=e.clientX;lastY=e.clientY;
+});
+addEventListener('pointerup',()=>dragging=false);
+addEventListener('wheel',e=>{radius=THREE.MathUtils.clamp(radius+e.deltaY*.025,38,82);},{passive:true});
+
+// 캐릭터 클릭 → 각 AI 방
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{
+  if(moved>6)return;
+  pointer.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(pointer,camera);
+  const hit=ray.intersectObjects(npcs.map(n=>n.obj),true)[0];
+  if(hit?.object.userData.person)open(hit.object.userData.person.url,'_blank','noopener');
+});
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.05);elapsed+=dt;
+  // 타임랩스 느낌: 구름 빠르게, 햇빛 살짝 변화
+  clouds.forEach((c,i)=>{c.position.x+=dt*(2.2+i%3);if(c.position.x>72)c.position.x=-62;});
+  sun.position.x=28+Math.sin(elapsed*.08)*18;
+  sun.intensity=3+Math.sin(elapsed*.08)*.35;
+  sea.position.y=.04+Math.sin(elapsed*1.6)*.035;
+  // 배 자율 항해
+  const bt=elapsed*.11;
+  boat.position.set(43+Math.cos(bt)*7,.45+Math.sin(elapsed*2)*.12,4+Math.sin(bt)*13);
+  boat.rotation.y=-bt;boat.rotation.z=Math.sin(elapsed*1.7)*.045;
+  npcs.forEach(n=>animateNPC(n,dt));
+  if(!dragging)theta+=dt*.018;
+  camera.position.set(Math.sin(phi)*Math.sin(theta)*radius,Math.cos(phi)*radius+8,Math.sin(phi)*Math.cos(theta)*radius);
+  camera.lookAt(2,3,0);
+  renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
 </script>
-</body>
+<div style='position:fixed;top:70px;left:12px;background:white;padding:10px;border-radius:14px'><b>AI 추가</b><br><input id='newname' placeholder='이름 (예: 피클AI)'><br><input id='newlink' placeholder='방 링크'><br><button onclick="alert('추가 준비 완료: '+document.getElementById('newname').value)">+ 캐릭터 추가</button><div>피클AI · 노을 자리 준비됨</div></div></body>
 </html>
