@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏡 AI 팀 마을 | ai-team-room</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: #fef9ec; color: #33302a; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  header h1 { font-size: 2rem; }
+  header p { margin-top: 8px; color: #6b6455; line-height: 1.6; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; }
+
+  /* ---------- 마을 ---------- */
+  #village {
+    position: relative; height: 520px; overflow: hidden;
+    border: 3px solid #e5d9b8; border-radius: 24px;
+    background: linear-gradient(#bfe7ff 0%, #dff4ff 45%, #cdeed3 46%, #a8ddb0 100%);
+  }
+  .sun { position: absolute; top: 24px; right: 36px; font-size: 52px; animation: spin 24s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cloud { position: absolute; font-size: 44px; opacity: .9; animation: drift linear infinite; }
+  @keyframes drift { from { left: -80px; } to { left: 105%; } }
+  .path {
+    position: absolute; left: 0; right: 0; bottom: 64px; height: 54px;
+    background: #f2dfae; border-top: 3px dashed #d9bf7f; border-bottom: 3px dashed #d9bf7f;
+  }
+  .tree { position: absolute; font-size: 42px; }
+  .house { position: absolute; bottom: 128px; text-align: center; text-decoration: none; color: #5b4a2f; }
+  .house .roof { font-size: 56px; display: block; transition: transform .2s; }
+  .house:hover .roof { transform: translateY(-5px) scale(1.08); }
+  .house .sign {
+    display: inline-block; margin-top: 2px; padding: 2px 10px; font-size: .8rem; font-weight: 700;
+    background: #fff8e1; border: 2px solid #d9bf7f; border-radius: 999px;
+  }
+
+  /* ---------- 움직이는 캐릭터 ---------- */
+  .char {
+    position: absolute; z-index: 5; border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: left 3.5s ease-in-out, top 3.5s ease-in-out;
+  }
+  .char .face {
+    width: 62px; height: 62px; font-size: 36px; line-height: 62px; text-align: center;
+    border-radius: 50%; border: 3px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.18);
+    animation: bob .55s ease-in-out infinite alternate;
+  }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-7px); } }
+  .char .name {
+    padding: 1px 9px; font-size: .78rem; font-weight: 700; white-space: nowrap;
+    background: rgba(255,255,255,.92); border-radius: 999px; box-shadow: 0 2px 5px rgba(0,0,0,.12);
+  }
+  .char:hover .face, .char:focus-visible .face { animation-play-state: paused; outline: 3px solid #ffb340; }
+  .hint { text-align: center; margin: 12px 0 4px; color: #6b6455; font-size: .95rem; }
+
+  /* ---------- 한번에 보내기 ---------- */
+  #send-box {
+    margin-top: 20px; padding: 22px; background: #fff; border: 2px solid #f0e2ba; border-radius: 20px;
+  }
+  #send-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
+  #send-box .desc { color: #6b6455; line-height: 1.6; margin-bottom: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .chip { cursor: pointer; }
+  .chip input { display: none; }
+  .chip span {
+    display: inline-block; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: .9rem;
+    background: #f3efe4; border: 2px solid #ddd2b2; color: #8a8064; transition: all .15s;
+  }
+  .chip input:checked + span { background: #ffe9b8; border-color: #ffb340; color: #5b4a2f; }
+  textarea {
+    width: 100%; min-height: 110px; padding: 12px; font: inherit; line-height: 1.6;
+    border: 2px solid #e5d9b8; border-radius: 14px; resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: #ffb340; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .buttons button {
+    padding: 12px 22px; font: inherit; font-weight: 800; border-radius: 999px; cursor: pointer;
+  }
+  #send-all { background: #ffb340; border: 2px solid #f09a1d; color: #4a3405; }
+  #send-all:hover { background: #ffa31a; }
+  #copy { background: #fff; border: 2px solid #ddd2b2; color: #5b4a2f; }
+  #status { margin-top: 10px; min-height: 1.4em; color: #2e7d32; font-weight: 700; }
+  footer { text-align: center; padding: 22px 16px 34px; color: #8a8064; font-size: .9rem; line-height: 1.7; }
+  footer a { color: #b57708; }
+  @media (max-width: 640px) {
+    #village { height: 460px; }
+    .house .roof { font-size: 40px; }
+    .char .face { width: 52px; height: 52px; font-size: 30px; line-height: 52px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏡 AI 팀 마을</h1>
+  <p>우리 AI 팀이 사는 작은 마을이에요.<br>캐릭터들이 마을을 돌아다니고 있어요. <strong>캐릭터를 클릭하면 그 AI의 방으로 이동합니다.</strong></p>
+</header>
+
+<main>
+  <section id="village" aria-label="AI 팀 마을">
+    <div class="sun">☀️</div>
+    <div class="cloud" style="top:26px; animation-duration:55s;">☁️</div>
+    <div class="cloud" style="top:78px; animation-duration:80s; animation-delay:-30s;">☁️</div>
+    <div class="path"></div>
+    <div class="tree" style="left:2%; bottom:150px;">🌳</div>
+    <div class="tree" style="right:2%; bottom:150px;">🌲</div>
+    <div class="tree" style="left:47%; bottom:170px;">🌳</div>
+
+    <a class="house" style="left:6%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-gpt"><span class="roof">🏠</span><span class="sign">ire-gpt 방</span></a>
+    <a class="house" style="left:24%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/gemini"><span class="roof">🏡</span><span class="sign">gemini 방</span></a>
+    <a class="house" style="left:42%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/claude"><span class="roof">🏠</span><span class="sign">claude 방</span></a>
+    <a class="house" style="left:60%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/lolo"><span class="roof">🏡</span><span class="sign">lolo 방</span></a>
+    <a class="house" style="left:78%" href="https://github.com/baulgim164-web/ai-team-room/tree/main/deundeun"><span class="roof">🏠</span><span class="sign">deundeun 방</span></a>
+
+    <!-- 캐릭터: 클릭하면 각 AI 방으로 이동 -->
+    <button class="char" data-name="이레 GPT" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-gpt" title="이레 GPT 방으로 가기">
+      <span class="face" style="background:#d7f0ff">🤖</span><span class="name">이레 GPT</span>
+    </button>
+    <button class="char" data-name="Gemini" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/gemini" title="Gemini 방으로 가기">
+      <span class="face" style="background:#e3dcff">✨</span><span class="name">Gemini</span>
+    </button>
+    <button class="char" data-name="Claude" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/claude" title="Claude 방으로 가기">
+      <span class="face" style="background:#ffe3d3">🧡</span><span class="name">Claude</span>
+    </button>
+    <button class="char" data-name="Lolo" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/lolo" title="Lolo 방으로 가기">
+      <span class="face" style="background:#fff3bf">🐣</span><span class="name">Lolo</span>
+    </button>
+    <button class="char" data-name="든든" data-room="https://github.com/baulgim164-web/ai-team-room/tree/main/deundeun" title="든든 방으로 가기">
+      <span class="face" style="background:#d9f2e2">🐻</span><span class="name">든든</span>
+    </button>
+  </section>
+  <p class="hint">👆 돌아다니는 캐릭터(또는 집)를 클릭하면 각 AI의 방으로 바로 이동해요.</p>
+
+  <section id="send-box">
+    <h2>📣 한번에 보내기</h2>
+    <p class="desc">받을 AI를 고르고 지시나 메시지를 쓴 뒤 <strong>「한번에 보내기」</strong>를 누르면, 선택한 모든 AI에게 보낼 내용이 한 번에 정리되어 GitHub 이슈 작성 화면으로 넘어갑니다. 따로따로 복사해서 보낼 필요가 없어요.</p>
+    <div class="chips" id="chips">
+      <label class="chip"><input type="checkbox" value="이레 GPT (ire-gpt)" checked><span>🤖 이레 GPT</span></label>
+      <label class="chip"><input type="checkbox" value="Gemini (gemini)" checked><span>✨ Gemini</span></label>
+      <label class="chip"><input type="checkbox" value="Claude (claude)" checked><span>🧡 Claude</span></label>
+      <label class="chip"><input type="checkbox" value="Lolo (lolo)" checked><span>🐣 Lolo</span></label>
+      <label class="chip"><input type="checkbox" value="든든 (deundeun)" checked><span>🐻 든든</span></label>
+    </div>
+    <textarea id="message" placeholder="예) 오늘 각자 맡은 작업 진행 상황을 자기 방에 정리해서 올려줘."></textarea>
+    <div class="buttons">
+      <button id="send-all" type="button">📣 한번에 보내기</button>
+      <button id="copy" type="button">📋 복사하기</button>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+
+<footer>
+  ai-team-room 마을 · 방 바로가기:
+  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/orders">orders</a> ·
+  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/apps-in-toss">apps-in-toss</a> ·
+  <a href="https://github.com/baulgim164-web/ai-team-room/tree/main/ire-interior">ire-interior</a>
+</footer>
+
+<script>
+  var village = document.getElementById('village');
+  var chars = Array.prototype.slice.call(document.querySelectorAll('.char'));
+
+  // 캐릭터들이 마을 안을 이리저리 돌아다니게 하기
+  function wander(el) {
+    var maxX = village.clientWidth - 90;
+    var minY = village.clientHeight * 0.42;
+    var maxY = village.clientHeight - 110;
+    el.style.left = Math.max(8, Math.random() * maxX) + 'px';
+    el.style.top = (minY + Math.random() * (maxY - minY)) + 'px';
+  }
+  chars.forEach(function (el, i) {
+    el.style.left = (8 + i * 18) + '%';
+    el.style.top = (58 + (i % 2) * 14) + '%';
+    el._timer = setInterval(function () { wander(el); }, 3600 + i * 450);
+    setTimeout(function () { wander(el); }, 400 + i * 350);
+    // 마우스를 올리면 멈춰서 클릭하기 쉽게
+    el.addEventListener('mouseenter', function () { clearInterval(el._timer); });
+    el.addEventListener('mouseleave', function () {
+      wander(el);
+      el._timer = setInterval(function () { wander(el); }, 3600);
+    });
+    // 캐릭터 클릭 -> 각 AI 방으로 이동
+    el.addEventListener('click', function () { window.location.href = el.dataset.room; });
+  });
+
+  // 한번에 보내기
+  var statusEl = document.getElementById('status');
+  function buildMessage() {
+    var picked = Array.prototype.slice
+      .call(document.querySelectorAll('#chips input:checked'))
+      .map(function (c) { return c.value; });
+    var text = document.getElementById('message').value.trim();
+    if (!picked.length) { statusEl.textContent = '받을 AI를 한 명 이상 골라주세요.'; return null; }
+    if (!text) { statusEl.textContent = '보낼 내용을 먼저 써주세요.'; return null; }
+    return { picked: picked, text: text,
+      body: '## 받는 AI\n' + picked.map(function (p) { return '- ' + p; }).join('\n') +
+            '\n\n## 내용\n' + text +
+            '\n\n---\nAI 팀 마을(index.html)의 「한번에 보내기」로 보낸 지시입니다. 각자 자기 방 폴더에 결과물을 올려주세요.' };
+  }
+  document.getElementById('send-all').addEventListener('click', function () {
+    var msg = buildMessage();
+    if (!msg) return;
+    if (navigator.clipboard) { navigator.clipboard.writeText(msg.body).catch(function () {}); }
+    var title = '[한번에 보내기] ' + msg.text.split('\n')[0].slice(0, 60);
+    var url = 'https://github.com/baulgim164-web/ai-team-room/issues/new?title=' +
+      encodeURIComponent(title) + '&body=' + encodeURIComponent(msg.body);
+    statusEl.textContent = msg.picked.length + '명에게 보낼 내용을 정리했어요. 이슈 작성 화면에서 등록을 눌러주세요.';
+    window.open(url, '_blank');
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    var msg = buildMessage();
+    if (!msg) return;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(msg.body).then(function () {
+        statusEl.textContent = '복사했어요. 원하는 곳에 붙여넣으세요.';
+      });
+    } else {
+      statusEl.textContent = '이 브라우저에서는 자동 복사가 안 돼요. 내용을 직접 선택해 복사해주세요.';
+    }
+  });
+</script>
+</body>
+</html>
